@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zmrzlinátor">
+<meta name="theme-color" content="#ff375f">
+<title>Zmrzlinátor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#fff}
+body{font-family:'Nunito',sans-serif;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative}
+
+:root{
+  --pink:#ff375f;
+  --tab-h:82px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+
+.app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+
+.header{background:var(--pink);padding:max(env(safe-area-inset-top,20px),20px) 20px 24px;flex-shrink:0}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.header-title{font-family:'Fredoka One',cursive;font-size:26px;color:#fff}
+.header-sub{font-size:12px;color:rgba(255,255,255,.8);margin-top:2px}
+.avatar{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:18px}
+.search{background:rgba(255,255,255,.22);border-radius:12px;padding:10px 14px;color:rgba(255,255,255,.75);font-size:14px;display:flex;align-items:center;gap:8px}
+
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;display:none;flex-direction:column;-webkit-overflow-scrolling:touch}
+.page.active{display:flex}
+.scroll{padding:16px;flex:1}
+
+.tab-bar{height:calc(var(--tab-h) + var(--safe-b));background:#fff;border-top:.5px solid #e5e5ea;display:flex;align-items:flex-start;padding-top:8px;flex-shrink:0;padding-bottom:var(--safe-b)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;border:none;background:none;font-family:'Nunito',sans-serif}
+.tab-icon{font-size:22px;line-height:1}
+.tab-label{font-size:10px;font-weight:700;color:#8e8e93}
+.tab.active .tab-label{color:var(--pink)}
+.tab:not(.active) .tab-icon{opacity:.55}
+
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sec-title{font-family:'Fredoka One',cursive;font-size:18px;color:#1c1c1e}
+.see-all{font-size:13px;color:var(--pink);font-weight:700}
+
+.chips{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{border-radius:20px;padding:7px 16px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;border:none;font-family:'Nunito',sans-serif}
+.chip.sel{background:var(--pink);color:#fff}
+.chip.unsel{background:#f2f2f7;color:#636366}
+
+.card{background:#fff;border-radius:18px;border:.5px solid #e5e5ea;margin-bottom:14px;overflow:hidden;cursor:pointer;transition:transform .1s}
+.card:active{transform:scale(.98)}
+.card-img{height:90px;display:flex;align-items:center;justify-content:center;font-size:50px}
+.card-body{padding:12px 14px 14px}
+.card-name{font-family:'Fredoka One',cursive;font-size:17px;color:#1c1c1e}
+.card-loc{font-size:12px;color:#8e8e93;margin-top:2px}
+.card-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.star-chip{background:#fff3cd;color:#b8620a;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:3px}
+.open-tag{background:#d1f4e0;color:#1a7a3f;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700}
+.closed-tag{background:#ffd6d6;color:#b91c1c;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700}
+.flv-row{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.flv{border-radius:7px;padding:4px 9px;font-size:11px;font-weight:700;color:#555}
+
+.map-wrap{border-radius:16px;overflow:hidden;border:.5px solid #e5e5ea;margin-bottom:14px}
+.map-svg{display:block;width:100%}
+.map-card{background:#fff;border:.5px solid #e5e5ea;border-radius:14px;padding:13px;display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer}
+.map-card:active{background:#f9f9f9}
+.map-icon{font-size:28px;width:46px;height:46px;background:#f2f2f7;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.map-name{font-family:'Fredoka One',cursive;font-size:16px;color:#1c1c1e}
+.map-addr{font-size:12px;color:#8e8e93;margin-top:1px}
+.dist{margin-left:auto;font-size:12px;color:var(--pink);font-weight:700;flex-shrink:0}
+
+.rev-form{background:#f2f2f7;border-radius:16px;padding:14px;margin-bottom:18px}
+.rl{font-size:11px;font-weight:700;color:#8e8e93;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px;display:block}
+.rv-sel{width:100%;padding:11px 12px;border-radius:10px;border:.5px solid #d1d1d6;background:#fff;font-family:'Nunito',sans-serif;font-size:14px;color:#1c1c1e;margin-bottom:12px;outline:none;appearance:none}
+.stars{display:flex;gap:5px;margin-bottom:12px}
+.sb{font-size:30px;background:none;border:none;cursor:pointer;padding:0;line-height:1;filter:grayscale(1) opacity(.3)}
+.sb.on{filter:none}
+.rv-ta{width:100%;padding:11px 12px;border-radius:10px;border:.5px solid #d1d1d6;background:#fff;font-family:'Nunito',sans-serif;font-size:14px;color:#1c1c1e;min-height:72px;resize:none;outline:none;margin-bottom:12px}
+.sub-btn{width:100%;padding:14px;background:var(--pink);color:#fff;border:none;border-radius:13px;font-family:'Fredoka One',cursive;font-size:17px;cursor:pointer}
+.sub-btn:active{opacity:.85}
+
+.ri{background:#fff;border:.5px solid #e5e5ea;border-radius:14px;padding:13px;margin-bottom:10px}
+.ri-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.ri-name{font-size:14px;font-weight:700;color:#1c1c1e}
+.ri-stall{font-size:11px;color:#8e8e93;margin-top:1px}
+.ri-stars{font-size:13px}
+.ri-text{font-size:13px;color:#636366;line-height:1.5}
+.ri-date{font-size:11px;color:#aeaeb2;margin-top:5px}
+
+.detail{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;overflow:hidden;z-index:20}
+.detail.open{display:flex}
+.d-hero{height:160px;display:flex;align-items:center;justify-content:center;font-size:70px;flex-shrink:0;position:relative}
+.back-btn{position:absolute;top:max(env(safe-area-inset-top,16px),16px);left:16px;width:34px;height:34px;background:rgba(255,255,255,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:.5px solid #e5e5ea;color:#1c1c1e}
+.d-scroll{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.d-title{font-family:'Fredoka One',cursive;font-size:23px;color:#1c1c1e;margin-bottom:3px}
+.d-addr{font-size:13px;color:#8e8e93;margin-bottom:14px}
+.d-sec{font-size:11px;font-weight:700;color:#8e8e93;text-transform:uppercase;letter-spacing:.4px;margin:14px 0 8px}
+.d-desc{font-size:13px;color:#636366;line-height:1.6;margin-bottom:4px}
+.rating-box{background:#fff3cd;border-radius:14px;padding:13px;display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.rating-num{font-family:'Fredoka One',cursive;font-size:30px;color:#b8620a}
+.hours-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.hb{background:#f2f2f7;border-radius:10px;padding:9px 11px}
+.hb-d{font-size:11px;color:#8e8e93}
+.hb-t{font-size:13px;font-weight:700;color:#1c1c1e}
+
+.toast{position:absolute;bottom:calc(var(--tab-h) + var(--safe-b) + 10px);left:50%;transform:translateX(-50%) translateY(16px);background:#1c1c1e;color:#fff;padding:10px 20px;border-radius:22px;font-size:13px;font-weight:700;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HOME -->
+  <div class="header" id="main-header">
+    <div class="header-top">
+      <div><div class="header-title">🍦 Zmrzlinátor</div><div class="header-sub">Najdi perfektní kopeček</div></div>
+      <div class="avatar">👤</div>
+    </div>
+    <div class="search">🔍 &nbsp;Hledat stánek nebo příchuť…</div>
+  </div>
+
+  <div class="pages" id="pages">
+
+    <div class="page active" id="pg-home">
+      <div class="scroll">
+        <div class="chips">
+          <div class="chip sel" onclick="chip(this,'vše')">Vše</div>
+          <div class="chip unsel" onclick="chip(this,'otevřeno')">Otevřeno</div>
+          <div class="chip unsel" onclick="chip(this,'top rated')">Top rated</div>
+          <div class="chip unsel" onclick="chip(this,'nové')">Nové</div>
+        </div>
+        <div class="sec-head"><div class="sec-title">Stánky poblíž</div><div class="see-all">Zobrazit vše</div></div>
+        <div id="card-list"></div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-map">
+      <div class="scroll">
+        <div class="sec-head"><div class="sec-title">Mapa stánků</div></div>
+        <div class="map-wrap">
+          <svg class="map-svg" viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="240" fill="#d4e9d4"/>
+            <rect x="8" y="8" width="70" height="50" rx="7" fill="#b5d9b5"/>
+            <rect x="265" y="18" width="85" height="60" rx="7" fill="#b5d9b5"/>
+            <rect x="115" y="170" width="65" height="60" rx="7" fill="#b5d9b5"/>
+            <rect x="0" y="98" width="360" height="16" fill="#fff" opacity=".65"/>
+            <rect x="148" y="0" width="16" height="240" fill="#fff" opacity=".65"/>
+            <rect x="56" y="0" width="9" height="240" fill="#fff" opacity=".4"/>
+            <rect x="265" y="0" width="9" height="240" fill="#fff" opacity=".4"/>
+            <rect x="0" y="50" width="360" height="7" fill="#fff" opacity=".35"/>
+            <rect x="0" y="160" width="360" height="7" fill="#fff" opacity=".35"/>
+            <ellipse cx="305" cy="190" rx="38" ry="26" fill="#a8d4f5" opacity=".8"/>
+            <text x="290" y="193" font-size="8" fill="#5b9bd5" font-family="sans-serif">rybník</text>
+            <text x="15" y="35" font-size="8" fill="#4a7c4a" font-family="sans-serif">park</text>
+            <text x="275" y="52" font-size="8" fill="#4a7c4a" font-family="sans-serif">park</text>
+            <g onclick="pinTap(0)" style="cursor:pointer">
+              <circle cx="84" cy="88" r="16" fill="#ff375f" opacity=".2"/>
+              <circle cx="84" cy="88" r="11" fill="#ff375f"/>
+              <text x="84" y="93" text-anchor="middle" font-size="12">🍦</text>
+            </g>
+            <g onclick="pinTap(1)" style="cursor:pointer">
+              <circle cx="183" cy="128" r="16" fill="#ff9500" opacity=".2"/>
+              <circle cx="183" cy="128" r="11" fill="#ff9500"/>
+              <text x="183" y="133" text-anchor="middle" font-size="12">🍨</text>
+            </g>
+            <g onclick="pinTap(2)" style="cursor:pointer">
+              <circle cx="278" cy="100" r="16" fill="#30b0c7" opacity=".2"/>
+              <circle cx="278" cy="100" r="11" fill="#30b0c7"/>
+              <text x="278" y="105" text-anchor="middle" font-size="12">🍧</text>
+            </g>
+            <g onclick="pinTap(3)" style="cursor:pointer">
+              <circle cx="133" cy="200" r="16" fill="#af52de" opacity=".2"/>
+              <circle cx="133" cy="200" r="11" fill="#af52de"/>
+              <text x="133" y="205" text-anchor="middle" font-size="12">🍡</text>
+            </g>
+          </svg>
+        </div>
+        <div id="map-list"></div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-rev">
+      <div class="scroll">
+        <div class="sec-head"><div class="sec-title">Přidat hodnocení</div></div>
+        <div class="rev-form">
+          <label class="rl">Stánek</label>
+          <select class="rv-sel" id="rv-sel"></select>
+          <label class="rl">Hodnocení</label>
+          <div class="stars" id="stars">
+            <button class="sb" onclick="setStar(1)">⭐</button>
+            <button class="sb" onclick="setStar(2)">⭐</button>
+            <button class="sb" onclick="setStar(3)">⭐</button>
+            <button class="sb" onclick="setStar(4)">⭐</button>
+            <button class="sb" onclick="setStar(5)">⭐</button>
+          </div>
+          <label class="rl">Komentář</label>
+          <textarea class="rv-ta" id="rv-ta" placeholder="Jak ti chutnalo?"></textarea>
+          <button class="sub-btn" onclick="submitRev()">Odeslat hodnocení 🍦</button>
+        </div>
+        <div class="sec-head"><div class="sec-title">Poslední recenze</div></div>
+        <div id="rev-list"></div>
+      </div>
+    </div>
+
+    <!-- DETAIL -->
+    <div class="detail" id="detail">
+      <div class="d-hero" id="d-hero">
+        <div class="back-btn" onclick="closeDetail()">←</div>
+      </div>
+      <div class="d-scroll" id="d-body"></div>
+    </div>
+
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" id="t0" onclick="goTab(0)">
+      <span class="tab-icon">🏪</span><span class="tab-label">Stánky</span>
+    </button>
+    <button class="tab" id="t1" onclick="goTab(1)">
+      <span class="tab-icon">🗺️</span><span class="tab-label">Mapa</span>
+    </button>
+    <button class="tab" id="t2" onclick="goTab(2)">
+      <span class="tab-icon">⭐</span><span class="tab-label">Hodnocení</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const stalls=[
+  {name:"Zmrzlinárna U Kohouta",icon:"🍦",bg:"#fff0f5",loc:"Nám. Míru 3, Praha 2",rating:4.8,revs:124,open:true,flavors:["Vanilka","Jahoda","Čokoláda","Pistácie"],fc:["#fff9c4","#fce4ec","#efebe9","#e8f5e9"],desc:"Rodinný podnik se 30letou tradicí. Čerstvé mléko a ovoce z místních farem.",hours:[["Po–Pá","10:00–20:00"],["Sobota","9:00–21:00"],["Neděle","10:00–19:00"]],price:"od 35 Kč",dist:"0.3 km"},
+  {name:"Gelato Italiano",icon:"🍨",bg:"#fff8e1",loc:"Václavské nám. 12, Praha 1",rating:4.6,revs:89,open:true,flavors:["Tiramisu","Stracciatella","Mango","Malina"],fc:["#f3e5f5","#fafafa","#fff8e1","#fce4ec"],desc:"Autentické italské gelato. Tradiční receptury přivezené přímo z Itálie.",hours:[["Po–Pá","11:00–21:00"],["Víkend","10:00–22:00"]],price:"od 45 Kč",dist:"0.7 km"},
+  {name:"Točená Bublina",icon:"🍧",bg:"#e3f2fd",loc:"Holešovické tržiště, Praha 7",rating:4.3,revs:56,open:false,flavors:["Vanilka","Čokoláda","Meruňka","Borůvka"],fc:["#fff9c4","#efebe9","#fff8e1","#e8eaf6"],desc:"Oblíbený stánek na tržišti. Točená zmrzlina, čerstvé ovoce, waflový rožek.",hours:[["Út–Pá","12:00–18:00"],["Víkend","10:00–19:00"]],price:"od 29 Kč",dist:"1.2 km"},
+  {name:"Mochi & Co.",icon:"🍡",bg:"#f3e5f5",loc:"Korunní 77, Praha 2",rating:4.9,revs:203,open:true,flavors:["Matcha","Sakura","Kokos","Ananás"],fc:["#e8f5e9","#fce4ec","#e0f7fa","#fff9c4"],desc:"Moderní asijská zmrzlina. Specialitou jsou mochi a sezónní japonské příchutě.",hours:[["Po–Ne","12:00–21:00"]],price:"od 55 Kč",dist:"0.5 km"}
+];
+let reviews=[
+  {stall:0,rating:5,text:"Nejlepší pistáciová v Praze!",name:"Tereza K.",date:"12. 4. 2026"},
+  {stall:3,rating:5,text:"Mochi jsou fantastické, matcha je naprosto autentická.",name:"Martin N.",date:"11. 4. 2026"},
+  {stall:1,rating:4,text:"Tiramisu gelato bylo skvělé, cena odpovídá kvalitě.",name:"Jana P.",date:"10. 4. 2026"}
+];
+let curStar=0;
+
+function goTab(i){
+  document.getElementById('detail').classList.remove('open');
+  ['pg-home','pg-map','pg-rev'].forEach((id,j)=>document.getElementById(id).classList.toggle('active',j===i));
+  [0,1,2].forEach(j=>document.getElementById('t'+j).classList.toggle('active',j===i));
+  document.getElementById('main-header').style.display=i===0?'':'none';
+}
+
+function openDetail(i){
+  const s=stalls[i];
+  const d=document.getElementById('detail');
+  const hero=document.getElementById('d-hero');
+  hero.style.background=s.bg;
+  hero.innerHTML=`<span style="font-size:70px">${s.icon}</span><div class="back-btn" onclick="closeDetail()">←</div>`;
+  document.getElementById('d-body').innerHTML=`
+    <div class="d-title">${s.name}</div>
+    <div class="d-addr">📍 ${s.loc} · ${s.price}/kopeček</div>
+    <div class="rating-box">
+      <span class="rating-num">${s.rating}</span>
+      <div><div style="font-size:16px">⭐⭐⭐⭐⭐</div><div style="font-size:12px;color:#8e8e93;margin-top:2px">${s.revs} hodnocení</div></div>
+    </div>
+    <p class="d-desc">${s.desc}</p>
+    <div class="d-sec">Příchutě</div>
+    <div class="flv-row">${s.flavors.map((f,j)=>`<span class="flv" style="background:${s.fc[j]}">${f}</span>`).join('')}</div>
+    <div class="d-sec">Otevírací doba</div>
+    <div class="hours-grid">${s.hours.map(h=>`<div class="hb"><div class="hb-d">${h[0]}</div><div class="hb-t">${h[1]}</div></div>`).join('')}</div>
+    <div style="margin-top:20px;margin-bottom:20px"><button class="sub-btn" onclick="closeDetail();goTab(2)">Ohodnotit tento stánek ⭐</button></div>
+  `;
+  d.classList.add('open');
+}
+
+function closeDetail(){document.getElementById('detail').classList.remove('open')}
+
+function renderCards(){
+  document.getElementById('card-list').innerHTML=stalls.map((s,i)=>`
+    <div class="card" onclick="openDetail(${i})">
+      <div class="card-img" style="background:${s.bg}">${s.icon}</div>
+      <div class="card-body">
+        <div class="card-name">${s.name}</div>
+        <div class="card-loc">📍 ${s.loc}</div>
+        <div class="card-row">
+          <div style="display:flex;gap:7px;align-items:center">
+            <div class="star-chip">⭐ ${s.rating} <span style="opacity:.6;font-weight:400">(${s.revs})</span></div>
+            <span class="${s.open?'open-tag':'closed-tag'}">${s.open?'Otevřeno':'Zavřeno'}</span>
+          </div>
+          <span style="font-size:12px;color:#8e8e93">${s.dist}</span>
+        </div>
+        <div class="flv-row">${s.flavors.slice(0,3).map((f,j)=>`<span class="flv" style="background:${s.fc[j]}">${f}</span>`).join('')}${s.flavors.length>3?`<span class="flv" style="background:#f2f2f7;color:#8e8e93">+${s.flavors.length-3}</span>`:''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderMapList(){
+  document.getElementById('map-list').innerHTML=stalls.map((s,i)=>`
+    <div class="map-card" onclick="openDetail(${i})">
+      <div class="map-icon">${s.icon}</div>
+      <div><div class="map-name">${s.name}</div><div class="map-addr">${s.loc}</div></div>
+      <div class="dist">${s.dist}</div>
+    </div>
+  `).join('');
+}
+
+function pinTap(i){showToast(stalls[i].icon+' '+stalls[i].name+' · '+stalls[i].dist)}
+
+function renderSelect(){
+  document.getElementById('rv-sel').innerHTML=stalls.map((s,i)=>`<option value="${i}">${s.icon} ${s.name}</option>`).join('');
+}
+
+function renderReviews(){
+  document.getElementById('rev-list').innerHTML=reviews.slice(0,8).map(r=>`
+    <div class="ri">
+      <div class="ri-top">
+        <div><div class="ri-name">${r.name}</div><div class="ri-stall">${stalls[r.stall].name}</div></div>
+        <div class="ri-stars">${'⭐'.repeat(r.rating)}</div>
+      </div>
+      <div class="ri-text">${r.text}</div>
+      <div class="ri-date">${r.date}</div>
+    </div>
+  `).join('');
+}
+
+function setStar(n){
+  curStar=n;
+  document.querySelectorAll('.sb').forEach((b,i)=>b.classList.toggle('on',i<n));
+}
+
+function submitRev(){
+  const stall=parseInt(document.getElementById('rv-sel').value);
+  const text=document.getElementById('rv-ta').value.trim();
+  if(!curStar){showToast('Vyber hvězdičky ⭐');return}
+  if(!text){showToast('Napiš komentář 📝');return}
+  const names=["Honza M.","Petra V.","Lukáš B.","Eva S.","Tomáš K."];
+  reviews.unshift({stall,rating:curStar,text,name:names[Math.floor(Math.random()*names.length)],date:"13. 4. 2026"});
+  stalls[stall].revs++;
+  document.getElementById('rv-ta').value='';
+  setStar(0);curStar=0;
+  renderReviews();renderCards();
+  showToast('Odesláno! Díky 🍦');
+}
+
+function chip(el,label){
+  document.querySelectorAll('.chip').forEach(c=>c.className='chip unsel');
+  el.className='chip sel';
+  showToast('Filtr: '+label);
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+renderCards();renderMapList();renderSelect();renderReviews();
+</script>
+</body>
+</html>
